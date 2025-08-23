@@ -1,27 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meals_app/models/meal.dart';
+import 'package:meals_app/providers/favorites_provider.dart';
 
-class MealDetails extends StatelessWidget {
+class MealDetailsScreen extends ConsumerStatefulWidget {
   final Meal meal;
-  final Function(Meal) toggleFavorite;
 
-  const MealDetails({
-    required this.toggleFavorite,
-    required this.meal,
-    super.key,
-  });
+  const MealDetailsScreen({required this.meal, super.key});
 
+  @override
+  ConsumerState<MealDetailsScreen> createState() => _MealDetailsScreenState();
+}
+
+class _MealDetailsScreenState extends ConsumerState<MealDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(meal.title),
+        title: Text(widget.meal.title),
         actions: [
           IconButton(
             onPressed: () {
-              toggleFavorite(meal);
+              bool wasAdded = ref
+                  .read(favoritesProvider.notifier)
+                  .toggleFavorite(widget.meal);
+
+              String snackBarTitle = '';
+
+              if (wasAdded) {
+                snackBarTitle = "Meal marked as favorite";
+              } else {
+                snackBarTitle = "Meal is no longer a favorite";
+              }
+
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(snackBarTitle)));
             },
-            icon: Icon(Icons.star),
+            icon: Icon(
+              ref.watch(favoritesProvider).contains(widget.meal)
+                  ? Icons.star
+                  : Icons.star_border_outlined,
+            ),
           ),
         ],
       ),
@@ -31,7 +52,7 @@ class MealDetails extends StatelessWidget {
           spacing: 20,
           children: [
             Image.network(
-              meal.imageUrl,
+              widget.meal.imageUrl,
               width: double.infinity,
               fit: BoxFit.cover,
             ),
@@ -46,7 +67,7 @@ class MealDetails extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 10),
               child: Column(
                 spacing: 10,
-                children: meal.ingredients
+                children: widget.meal.ingredients
                     .map(
                       (item) => Text(
                         item,
@@ -70,7 +91,7 @@ class MealDetails extends StatelessWidget {
               child: Column(
                 spacing: 10,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: meal.steps
+                children: widget.meal.steps
                     .map(
                       (item) => Text(
                         item,

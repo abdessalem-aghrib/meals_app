@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:meals_app/data/dummy_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meals_app/models/category.dart';
 import 'package:meals_app/models/meal.dart';
+import 'package:meals_app/providers/filter_provider.dart';
+import 'package:meals_app/providers/meals_provider.dart';
 import 'package:meals_app/screens/filters_screen.dart';
 import 'package:meals_app/screens/meals_screen.dart';
 import 'package:meals_app/screens/tabs_screen.dart';
 
-class CategoryGridItem extends StatelessWidget {
+class CategoryGridItem extends ConsumerWidget {
   final Category category;
-  final Function(Meal) toggleFavorite;
 
-  const CategoryGridItem({
-    required this.category,
-    required this.toggleFavorite,
-    super.key,
-  });
+  const CategoryGridItem({required this.category, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return InkWell(
       onTap: () {
-        List<Meal> filteredMeals = dummyMeals.where((meal) {
+        List<Meal> filteredMeals = ref.read(mealsProvider).where((meal) {
           bool contain = meal.categories.contains(category.id);
 
           if (contain) {
+            Map<Filter,bool> selectedFilters = ref.read(filterProvider);
+
             // apply filters
             if (selectedFilters[Filter.glutenFree]! && meal.isGlutenFree) {
               return true;
@@ -47,11 +46,8 @@ class CategoryGridItem extends StatelessWidget {
 
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (ctx) => MealsScreen(
-              title: category.title,
-              meals: filteredMeals,
-              toggleFavorite: toggleFavorite,
-            ),
+            builder: (ctx) =>
+                MealsScreen(title: category.title, meals: filteredMeals),
           ),
         );
       },

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:meals_app/models/meal.dart';
-import 'package:meals_app/screens/meal_details.dart';
+import 'package:meals_app/screens/meal_details_screen.dart';
 import 'package:meals_app/widgets/meal_item_trait.dart';
 import 'package:transparent_image/transparent_image.dart';
 
 class MealItem extends StatelessWidget {
   final Meal meal;
-  final Function(Meal) toggleFavorite;
 
-  const MealItem({required this.meal, required this.toggleFavorite, super.key});
+  const MealItem({required this.meal, super.key});
 
   String get complexityText =>
       meal.complexity.name[0].toUpperCase() + meal.complexity.name.substring(1);
@@ -29,7 +28,7 @@ class MealItem extends StatelessWidget {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (ctx) =>
-                  MealDetails(meal: meal, toggleFavorite: toggleFavorite),
+                  MealDetailsScreen(meal: meal),
             ),
           );
         },

@@ -5,12 +5,10 @@ import 'package:meals_app/widgets/meal_item.dart';
 class MealsScreen extends StatelessWidget {
   final String? title;
   final List<Meal> meals;
-  final Function(Meal) toggleFavorite;
 
   const MealsScreen({
     this.title,
     required this.meals,
-    required this.toggleFavorite,
     super.key,
   });
 
@@ -22,7 +20,6 @@ class MealsScreen extends StatelessWidget {
             itemBuilder: (ctx, index) {
               return MealItem(
                 meal: meals[index],
-                toggleFavorite: toggleFavorite,
               );
             },
           )

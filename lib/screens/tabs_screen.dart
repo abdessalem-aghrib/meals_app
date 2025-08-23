@@ -1,30 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:meals_app/models/meal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals_app/providers/favorites_provider.dart';
 import 'package:meals_app/screens/categories_screen.dart';
 import 'package:meals_app/screens/filters_screen.dart';
 import 'package:meals_app/screens/meals_screen.dart';
 import 'package:meals_app/widgets/main_drawer.dart';
 
-Map<Filter, bool> initialFilters = {
-  Filter.glutenFree: false,
-  Filter.lactoseFree: false,
-  Filter.vegetarian: false,
-  Filter.vegan: false,
-};
-
-Map<Filter, bool> selectedFilters = initialFilters;
-
-class TabsScreen extends StatefulWidget {
+class TabsScreen extends ConsumerStatefulWidget {
   const TabsScreen({super.key});
 
   @override
-  State<TabsScreen> createState() => _TabsScreenState();
+  ConsumerState<TabsScreen> createState() => _TabsScreenState();
 }
 
-class _TabsScreenState extends State<TabsScreen> {
+class _TabsScreenState extends ConsumerState<TabsScreen> {
   int selectedIndex = 0;
   String selectedTitle = "Categories";
-  List<Meal> favoriteMeals = [];
 
   selectTab(int index) {
     setState(() {
@@ -38,39 +29,14 @@ class _TabsScreenState extends State<TabsScreen> {
     });
   }
 
-  toggleFavorite(Meal meal) {
-    String snackBarTitle = '';
-
-    setState(() {
-      if (favoriteMeals.contains(meal)) {
-        favoriteMeals.remove(meal);
-
-        snackBarTitle = "Meal is no longer a favorite";
-      } else {
-        favoriteMeals.add(meal);
-
-        snackBarTitle = "Meal marked as favorite";
-      }
-    });
-
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(snackBarTitle)));
-  }
-
   onDrawerItemPressed(String identifier) async {
     // close drawer
     Navigator.of(context).pop();
 
     if (identifier == "filters") {
-      dynamic result = await Navigator.of(
+      Navigator.of(
         context,
       ).push(MaterialPageRoute(builder: (ctx) => FiltersScreen()));
-
-      if (result is Map<Filter, bool>) {
-        selectedFilters = result;
-      }
     } else if (identifier == "categories") {
       selectTab(0);
     } else if (identifier == "favorites") {
@@ -84,8 +50,8 @@ class _TabsScreenState extends State<TabsScreen> {
       appBar: AppBar(title: Text(selectedTitle)),
       drawer: MainDrawer(onPressed: onDrawerItemPressed),
       body: selectedIndex == 0
-          ? CategoriesScreen(toggleFavorite: toggleFavorite)
-          : MealsScreen(meals: favoriteMeals, toggleFavorite: toggleFavorite),
+          ? CategoriesScreen()
+          : MealsScreen(meals: ref.watch(favoritesProvider)),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: selectTab,
