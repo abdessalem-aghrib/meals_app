@@ -15,6 +15,8 @@ class MealDetailsScreen extends ConsumerStatefulWidget {
 class _MealDetailsScreenState extends ConsumerState<MealDetailsScreen> {
   @override
   Widget build(BuildContext context) {
+    bool isFavorite = ref.watch(favoritesProvider).contains(widget.meal);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.meal.title),
@@ -38,10 +40,18 @@ class _MealDetailsScreenState extends ConsumerState<MealDetailsScreen> {
                 context,
               ).showSnackBar(SnackBar(content: Text(snackBarTitle)));
             },
-            icon: Icon(
-              ref.watch(favoritesProvider).contains(widget.meal)
-                  ? Icons.star
-                  : Icons.star_border_outlined,
+            icon: AnimatedSwitcher(
+              duration: Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return RotationTransition(
+                  turns: animation,
+                  child: child,
+                );
+              },
+              child: Icon(
+                isFavorite ? Icons.star : Icons.star_border_outlined,
+                key: ValueKey(isFavorite),
+              ),
             ),
           ),
         ],
@@ -51,10 +61,13 @@ class _MealDetailsScreenState extends ConsumerState<MealDetailsScreen> {
         child: Column(
           spacing: 20,
           children: [
-            Image.network(
-              widget.meal.imageUrl,
-              width: double.infinity,
-              fit: BoxFit.cover,
+            Hero(
+              tag: widget.meal.id,
+              child: Image.network(
+                widget.meal.imageUrl,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
             ),
             Text(
               'Ingredients',

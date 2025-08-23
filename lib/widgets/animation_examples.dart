@@ -18,7 +18,6 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
 
   bool _isExpanded = false;
 
-
   // Add these with your other state variables
   int _currentSwitcherIndex = 0;
   final List<Widget> _switcherWidgets = [
@@ -262,12 +261,12 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                     Text(
+                    Text(
                       '6. AnimatedContainer',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color : Theme.of(context).colorScheme.onSurface,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -283,7 +282,7 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
                         });
                       },
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 500),
+                        duration: const Duration(milliseconds: 1000),
                         curve: Curves.easeInOut,
                         width: _isExpanded ? 200 : 100,
                         height: _isExpanded ? 200 : 100,
@@ -315,8 +314,6 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
               ),
             ),
 
-
-
             // Example 7: AnimatedSwitcher
             Card(
               elevation: 3,
@@ -342,20 +339,23 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          _currentSwitcherIndex = (_currentSwitcherIndex + 1) % _switcherWidgets.length;
+                          _currentSwitcherIndex =
+                              (_currentSwitcherIndex + 1) %
+                              _switcherWidgets.length;
                         });
                       },
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 500),
-                        transitionBuilder: (Widget child, Animation<double> animation) {
-                          return ScaleTransition(
-                            scale: animation,
-                            child: FadeTransition(
-                              opacity: animation,
-                              child: child,
-                            ),
-                          );
-                        },
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              return RotationTransition(
+                                turns: animation,
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
+                              );
+                            },
                         child: _switcherWidgets[_currentSwitcherIndex],
                       ),
                     ),
@@ -363,7 +363,9 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
                     ElevatedButton(
                       onPressed: () {
                         setState(() {
-                          _currentSwitcherIndex = (_currentSwitcherIndex + 1) % _switcherWidgets.length;
+                          _currentSwitcherIndex =
+                              (_currentSwitcherIndex + 1) %
+                              _switcherWidgets.length;
                         });
                       },
                       child: const Text('Switch Widget'),
@@ -372,9 +374,6 @@ class _AnimationExamplesScreenState extends State<AnimationExamplesScreen>
                 ),
               ),
             ),
-
-
-
           ],
         ),
       ),
